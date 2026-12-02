@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会計アプリ</title>
+<meta name="apple-mobile-web-app-title" content="会計アプリ">
+<meta name="theme-color" content="#21344f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  // 本体（Google Apps Script のウェブアプリ）
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbx6l5sW3Dsbe7O-3hTygx8uirvnsgVsLLXZEZGeg96EGqzHDKz82_lU4FsAr_0KDMUS/exec';
+  // ホーム画面のアイコンから開いたとき（?go=1 付き）は、すぐに本体へ移動
+  if (/[?&]go=1/.test(location.search)) {
+    location.replace(APP_URL);
+  } else {
+    // このページの URL を ?go=1 付きにしておくと、「ホーム画面に追加」で保存される URL もそれになる
+    history.replaceState(null, '', location.pathname + '?go=1&setup=1');
+  }
+</script>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f3f5f9;color:#1b2430}
+  main{max-width:480px;margin:0 auto;padding:32px 20px}
+  .icon{width:96px;height:96px;border-radius:22px;display:block;margin:8px auto 16px}
+  h1{text-align:center;font-size:22px;margin:0 0 20px}
+  .card{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  h2{font-size:15px;margin:0 0 8px}
+  ol{margin:0;padding-left:20px;line-height:1.9}
+  a.btn{display:block;text-align:center;background:#21344f;color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-weight:700;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon-512.png" alt="会計アプリのアイコン">
+  <h1>会計アプリ</h1>
+  <div class="card">
+    <h2>iPhone（Safari）</h2>
+    <ol>
+      <li>下の共有ボタン（□に↑）を押す</li>
+      <li>「ホーム画面に追加」を押す</li>
+      <li>右上の「追加」を押す</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Android（Chrome）</h2>
+    <ol>
+      <li>右上の「︙」を押す</li>
+      <li>「ホーム画面に追加」を押す</li>
+    </ol>
+  </div>
+  <a class="btn" href="" id="open">今すぐアプリを開く</a>
+</main>
+<script>document.getElementById('open').href = APP_URL;</script>
+</body>
+</html>
