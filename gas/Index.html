@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1b2430;--sub:#6b7686;--line:#e3e7ee;--pri:#21344f;--acc:#d6342c;--ok:#1f8a4c;--inc:#1f6fd1}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:17px;margin:0}
+header a{color:#cfe0ff;font-size:12px;text-decoration:none}
+main{padding:12px;max-width:640px;margin:0 auto}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--bg);border-radius:10px;padding:10px}
+.stat .l{font-size:12px;color:var(--sub)}.stat .v{font-size:18px;font-weight:700;margin-top:2px}
+.stat.big{grid-column:1/-1}.stat.big .v{font-size:24px}
+.neg{color:var(--acc)}.pos{color:var(--ok)}
+label.f{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font-size:15px;border:0;border-radius:10px;padding:12px;cursor:pointer;font-family:inherit}
+.primary{background:var(--pri);color:#fff;width:100%;margin-top:14px;font-weight:700}
+.ghost{background:var(--bg);color:var(--ink)}
+.danger{background:#fde8e7;color:var(--acc)}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;padding:9px;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.bigbtn{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:14px;padding:22px;font-size:18px;font-weight:700;cursor:pointer}
+.btn2{display:block;text-align:center;background:var(--bg);border-radius:12px;padding:14px;margin-top:10px;cursor:pointer}
+.hint{font-size:12px;color:var(--sub);margin:8px 0 0;line-height:1.6}
+.list .it{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.list .it:last-child{border-bottom:0}
+.it .t{font-size:14px}.it .s{font-size:12px;color:var(--sub);margin-top:2px}
+.it .amt{font-weight:700;white-space:nowrap}
+.it .del{background:none;color:var(--sub);padding:6px 8px;font-size:12px}
+.it .del.arm{background:#fde8e7;color:var(--acc)}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:12px}
+.bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.cat{margin:8px 0}.cat .top{display:flex;justify-content:space-between;font-size:13px}
+.cat .bar i{background:var(--inc)}
+.loan{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.loan .n{font-weight:700}.loan .b{font-size:20px;font-weight:700;margin-top:4px}
+#rPrev{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--bg)}
+.hidden{display:none!important}
+.badge{display:inline-block;background:var(--acc);color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;margin-left:4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;background:none;border-radius:0;padding:8px 1px 10px;font-size:10px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:20px;font-weight:400}
+nav button.on{color:var(--pri);font-weight:700}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%}
+#toast.show{opacity:1}
+#loading{position:fixed;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:30;font-size:14px}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite;margin-bottom:10px}
+@keyframes s{to{transform:rotate(360deg)}}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calhead h3{margin:0}
+.calhead button{padding:8px 16px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip input{width:18px;height:18px;margin:0;padding:0;accent-color:#1f8a4c}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.calgrid .wd{font-size:11px;color:var(--sub);text-align:center;padding:4px 0}
+.cd{min-height:54px;border-radius:8px;background:var(--bg);padding:5px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;color:var(--ink)}
+.cd.today{background:#e3ecfa;font-weight:700}
+.cd.sel{border-color:var(--pri)}
+.cd .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.planbox{background:#fff7e6;border:1px solid #f3d29a;border-radius:12px;padding:12px;margin-top:10px}
+.planbox h4{margin:0 0 4px;font-size:14px}
+.okbtn{background:#e08a00;color:#fff;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.donetag{font-size:12px;color:var(--ok);font-weight:700;white-space:nowrap}
+details summary{cursor:pointer;font-weight:700;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1 id="title">ホーム</h1><a id="sheetLink" target="_blank">シートを開く ↗</a></header>
+<main>
+
+<!-- ホーム -->
+<section class="page on" id="p-home">
+  <div class="card"><h3 id="hYear">今年のまとめ</h3>
+    <div class="grid">
+      <div class="stat big"><div class="l">事業所得（青色申告特別控除の前）</div><div class="v" id="hProfit">-</div></div>
+      <div class="stat"><div class="l">事業収入</div><div class="v" id="hInc">-</div></div>
+      <div class="stat"><div class="l">事業経費</div><div class="v" id="hExp">-</div></div>
+      <div class="stat"><div class="l">アルバイト給与</div><div class="v" id="hPay">-</div></div>
+      <div class="stat"><div class="l">借入残高</div><div class="v neg" id="hDebt">-</div></div>
+    </div>
+  </div>
+  <div class="card"><h3>今月の家計</h3>
+    <div class="grid">
+      <div class="stat"><div class="l">収入</div><div class="v" id="hHInc">-</div></div>
+      <div class="stat"><div class="l">支出</div><div class="v" id="hHExp">-</div></div>
+      <div class="stat big"><div class="l">差額</div><div class="v" id="hHDiff">-</div></div>
+    </div>
+  </div>
+  <div class="card"><h3>未登録のレシート <span id="hPend"></span></h3><div class="list" id="pendHome"></div></div>
+</section>
+
+<!-- レシート撮影 -->
+<section class="page" id="p-shot">
+  <div class="card" id="rPick">
+    <label class="bigbtn">📷 レシートを撮影<input type="file" accept="image/*" capture="environment" id="cam" hidden></label>
+    <label class="btn2">🖼 写真やPDFから選ぶ（まとめて可）<input type="file" accept="image/*,application/pdf" multiple id="pick" hidden></label>
+    <p class="hint">画像はGoogleドライブの「会計アプリ_レシート」に自動保存され、日付・金額・店名を読み取ります。<span id="aiState"></span></p>
+  </div>
+  <div class="card hidden" id="rForm">
+    <img id="rPrev" alt="">
+    <p class="hint" id="rLink"></p>
+    <label class="f">どこに登録する？</label>
+    <div class="seg" id="rDest"><button data-v="biz">事業の経費</button><button data-v="home">家計簿の支出</button></div>
+    <div class="row2">
+      <div><label class="f">日付</label><input type="date" id="rDate"></div>
+      <div><label class="f">金額（税込）</label><input type="number" inputmode="numeric" id="rAmt"></div>
+    </div>
+    <label class="f">店名・取引先</label><input id="rStore">
+    <label class="f" id="rCatL">勘定科目</label><select id="rCat"></select>
+    <div class="row2">
+      <div><label class="f">支払方法</label><select id="rMethod"></select></div>
+      <div id="rRateBox"><label class="f">事業割合（%）</label><input type="number" inputmode="numeric" id="rRate" value="100"></div>
+    </div>
+    <label class="f">メモ</label><input id="rMemo" placeholder="例：試合用バンテージ">
+    <button class="primary" id="rSave">登録する</button>
+    <div class="row2" style="margin-top:8px"><button class="ghost" id="rLater">あとで登録</button><button class="danger" id="rDiscard">対象外にする</button></div>
+  </div>
+  <div class="card"><h3>未登録のレシート</h3><div class="list" id="pendList"></div></div>
+</section>
+
+<!-- 事業 -->
+<section class="page" id="p-biz">
+  <div class="card"><h3>今年の事業（ボクシング）</h3>
+    <div class="grid">
+      <div class="stat"><div class="l">収入</div><div class="v" id="bInc">-</div></div>
+      <div class="stat"><div class="l">経費</div><div class="v" id="bExp">-</div></div>
+      <div class="stat big"><div class="l">所得（青色申告特別控除の前）</div><div class="v" id="bProfit">-</div></div>
+    </div>
+  </div>
+  <div class="card"><h3>取引を入力</h3>
+    <div class="seg" id="bKind"><button data-v="経費" class="on">経費</button><button data-v="収入">収入</button></div>
+    <div class="row2">
+      <div><label class="f">日付</label><input type="date" id="bDate"></div>
+      <div><label class="f">金額（税込）</label><input type="number" inputmode="numeric" id="bAmt"></div>
+    </div>
+    <label class="f">勘定科目</label><select id="bAcc"></select>
+    <label class="f">取引先</label><input id="bPartner" placeholder="例：〇〇ジム、〇〇プロモーション">
+    <label class="f">摘要</label><input id="bMemo" placeholder="例：12月分ジム会費">
+    <div class="row2">
+      <div><label class="f">支払方法・入金先</label><select id="bMethod"></select></div>
+      <div id="bRateBox"><label class="f">事業割合（%）</label><input type="number" inputmode="numeric" id="bRate" value="100"></div>
+    </div>
+    <p class="hint">私用と兼ねる支出（スマホ代など）は事業割合を入れると、その割合だけ経費になります。</p>
+    <button class="primary" id="bSave">保存</button>
+  </div>
+  <div class="card"><h3>最近の取引</h3><div class="list" id="lBiz"></div></div>
+</section>
+
+<!-- バイト -->
+<section class="page" id="p-pay">
+  <div class="card"><h3>今年のアルバイト給与</h3>
+    <div class="grid">
+      <div class="stat"><div class="l" id="j1n">アルバイト1</div><div class="v" id="j1">-</div></div>
+      <div class="stat"><div class="l" id="j2n">アルバイト2</div><div class="v" id="j2">-</div></div>
+      <div class="stat"><div class="l">合計（課税支給額）</div><div class="v" id="jT">-</div></div>
+      <div class="stat"><div class="l">源泉所得税</div><div class="v" id="jW">-</div></div>
+    </div>
+    <p class="hint">確定申告では各バイト先の源泉徴収票の金額を使います。ここは毎月の確認用です。</p>
+  </div>
+  <div class="card"><h3>給与明細を入力</h3>
+    <div class="row2">
+      <div><label class="f">支給日</label><input type="date" id="pDate"></div>
+      <div><label class="f">勤務先</label><select id="pJob"></select></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">課税支給額</label><input type="number" inputmode="numeric" id="pGross"></div>
+      <div><label class="f">通勤手当（非課税）</label><input type="number" inputmode="numeric" id="pCommute"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">源泉所得税</label><input type="number" inputmode="numeric" id="pTax"></div>
+      <div><label class="f">社会保険料</label><input type="number" inputmode="numeric" id="pSocial"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">住民税</label><input type="number" inputmode="numeric" id="pRes"></div>
+      <div><label class="f">メモ</label><input id="pMemo"></div>
+    </div>
+    <button class="primary" id="pSave">保存</button>
+  </div>
+  <div class="card"><h3>最近の給与</h3><div class="list" id="lPay"></div></div>
+</section>
+
+<!-- 借金 -->
+<section class="page" id="p-debt">
+  <div class="card"><h3>借金の状況</h3>
+    <div class="grid">
+      <div class="stat big"><div class="l">残高の合計</div><div class="v neg" id="dBal">-</div></div>
+      <div class="stat"><div class="l">毎月の返済予定</div><div class="v" id="dMon">-</div></div>
+      <div class="stat"><div class="l">今年返した額</div><div class="v" id="dYear">-</div></div>
+    </div>
+  </div>
+  <div class="card"><h3>借入先ごと</h3><div id="loans"></div></div>
+  <div class="card"><h3>返済を記録</h3>
+    <div class="row2">
+      <div><label class="f">返済日</label><input type="date" id="rpDate"></div>
+      <div><label class="f">借入先</label><select id="rpName"></select></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">返済額</label><input type="number" inputmode="numeric" id="rpAmt"></div>
+      <div><label class="f">うち利息</label><input type="number" inputmode="numeric" id="rpInt" placeholder="0"></div>
+    </div>
+    <label class="f">メモ</label><input id="rpMemo">
+    <p class="hint">残高は「返済額 − 利息」で減っていきます。事業のための借入なら、利息分は事業の「利子割引料」にも入力できます。</p>
+    <button class="primary" id="rpSave">返済を保存</button>
+  </div>
+  <div class="card"><details><summary>＋ 借入先を追加</summary>
+    <label class="f">借入先の名前</label><input id="dName" placeholder="例：〇〇銀行カードローン">
+    <div class="row2">
+      <div><label class="f">借入日</label><input type="date" id="dDate"></div>
+      <div><label class="f">借入額（今の残高でも可）</label><input type="number" inputmode="numeric" id="dAmt"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">年利（%）</label><input type="number" inputmode="decimal" step="0.1" id="dRate"></div>
+      <div><label class="f">毎月の返済日</label><input type="number" inputmode="numeric" id="dDay" placeholder="27"></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">月の返済額</label><input type="number" inputmode="numeric" id="dMonthly"></div>
+      <div><label class="f">メモ</label><input id="dMemo"></div>
+    </div>
+    <button class="primary" id="dSave">借入先を追加</button>
+  </details></div>
+  <div class="card"><h3>返済履歴</h3><div class="list" id="lRepay"></div></div>
+</section>
+
+<!-- 家計簿 -->
+<section class="page" id="p-hh">
+  <div class="card"><h3 id="hhTitle">今月の家計</h3>
+    <div class="grid">
+      <div class="stat"><div class="l">収入</div><div class="v" id="hhInc">-</div></div>
+      <div class="stat"><div class="l">支出</div><div class="v" id="hhExp">-</div></div>
+    </div>
+    <div id="hhCats" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h3>家計簿をつける</h3>
+    <div class="seg" id="hKind"><button data-v="支出" class="on">支出</button><button data-v="収入">収入</button></div>
+    <div class="row2">
+      <div><label class="f">日付</label><input type="date" id="hDate"></div>
+      <div><label class="f">金額</label><input type="number" inputmode="numeric" id="hAmt"></div>
+    </div>
+    <label class="f">カテゴリ</label><select id="hCat"></select>
+    <div class="row2">
+      <div><label class="f">店名・相手</label><input id="hStore"></div>
+      <div><label class="f">支払方法</label><select id="hMethod"></select></div>
+    </div>
+    <label class="f">メモ</label><input id="hMemo">
+    <button class="primary" id="hSave">保存</button>
+  </div>
+  <div class="card"><h3>毎月の固定費</h3>
+    <p class="hint" style="margin:0 0 8px">家賃やスマホ代など毎月決まった支出は、カレンダーの「毎月の固定予定」に登録しておくと、タップするだけで記録できます。</p>
+    <button class="ghost" id="toFixed" style="width:100%">固定予定を設定する</button>
+  </div>
+  <div class="card"><h3>最近の記録</h3><div class="list" id="lHome"></div></div>
+</section>
+<!-- カレンダー -->
+<section class="page" id="p-cal">
+  <div class="card">
+    <div class="calhead"><button class="ghost" id="calPrev" aria-label="前の月">‹</button><h3 id="calTitle">カレンダー</h3><button class="ghost" id="calNext" aria-label="次の月">›</button></div>
+    <div class="chips" id="calChips"></div>
+    <div class="calgrid" id="calGrid"></div>
+  </div>
+  <div class="card"><h3 id="calDayTitle">この月の予定と記録</h3><div class="list" id="calDay"></div></div>
+  <div class="card hidden" id="planBox">
+    <h3 id="pbTitle">予定を記録</h3>
+    <p class="hint" id="pbHint"></p>
+    <div class="row2">
+      <div><label class="f">日付</label><input type="date" id="pbDate"></div>
+      <div><label class="f">金額</label><input type="number" inputmode="numeric" id="pbAmt"></div>
+    </div>
+    <div id="pbIntBox"><label class="f">うち利息</label><input type="number" inputmode="numeric" id="pbInt" placeholder="0"></div>
+    <button class="primary" id="pbOk">OK（記録する）</button>
+    <button class="ghost" id="pbCancel" style="width:100%;margin-top:8px">やめる</button>
+  </div>
+  <div class="card"><h3>この月の合計</h3><div class="grid" id="calSum"></div></div>
+  <div class="card" id="fixedCard"><h3>毎月の固定予定</h3>
+    <p class="hint" style="margin:0 0 8px">家賃・スマホ代・ジム会費など、毎月決まったお金を登録すると、カレンダーに毎月出ます。予定をタップして「OK」を押すと、家計簿や事業の記録に入ります。借金の返済予定は「借金」ページの返済日から自動で入ります。</p>
+    <div class="list" id="planList"></div>
+    <details style="margin-top:8px"><summary>＋ 固定予定を追加</summary>
+      <label class="f">名前</label><input id="fpName" placeholder="例：家賃、スマホ代、ジム会費">
+      <label class="f">区分</label>
+      <select id="fpKind"><option value="home_out">家計の支出</option><option value="home_in">家計の収入</option><option value="biz_out">事業の経費</option><option value="biz_in">事業の収入</option></select>
+      <label class="f" id="fpCatL">カテゴリ</label><select id="fpCat"></select>
+      <div class="row2">
+        <div><label class="f">金額</label><input type="number" inputmode="numeric" id="fpAmt"></div>
+        <div><label class="f">毎月の日</label><input type="number" inputmode="numeric" id="fpDay" placeholder="27"></div>
+      </div>
+      <div class="row2">
+        <div><label class="f">支払方法</label><select id="fpMethod"></select></div>
+        <div id="fpRateBox"><label class="f">事業割合（%）</label><input type="number" inputmode="numeric" id="fpRate" value="100"></div>
+      </div>
+      <label class="f">メモ</label><input id="fpMemo">
+      <button class="primary" id="fpSave">固定予定を追加</button>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-p="home" class="on"><b>🏠</b>ホーム</button>
+  <button data-p="shot"><b>📷</b>レシート</button>
+  <button data-p="biz"><b>🥊</b>事業</button>
+  <button data-p="pay"><b>💼</b>バイト</button>
+  <button data-p="debt"><b>💳</b>借金</button>
+  <button data-p="hh"><b>👛</b>家計簿</button>
+  <button data-p="cal"><b>📅</b>カレンダー</button>
+</nav>
+<div id="toast"></div>
+<div id="loading"><div class="spin"></div><div id="loadMsg">読み込み中…</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const yen = n => (Number(n) < 0 ? '-¥' : '¥') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('ja-JP');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D = null, cur = null, rDest = 'biz';
+const TITLES = {home:'ホーム', shot:'レシート', biz:'事業（青色申告）', pay:'アルバイト', debt:'借金', hh:'家計簿', cal:'カレンダー'};
+
+function call(fn, ...args) {
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+function loading(on, msg) { $('loading').classList.toggle('hidden', !on); $('loadMsg').textContent = msg || '処理中…'; }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function fail(e) { loading(false); toast('エラー: ' + (e && e.message ? e.message : e)); }
+async function run(fn, args, msg, done) {
+  loading(true, msg);
+  try { const r = await call(fn, ...args); if (r && r.lists) render(r); loading(false); if (done) toast(done); return r; }
+  catch (e) { fail(e); throw e; }
+}
+function opts(sel, arr, keep) {
+  const el = $(sel), v = el.value;
+  el.innerHTML = arr.map(x => `<option>${esc(x)}</option>`).join('');
+  if (keep && arr.includes(v)) el.value = v;
+}
+function seg(id, cb) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
+    cb(b.dataset.v);
+  });
+}
+function segVal(id) { const b = $(id).querySelector('.on'); return b ? b.dataset.v : ''; }
+function setSeg(id, v) { [...$(id).children].forEach(x => x.classList.toggle('on', x.dataset.v === v)); }
+
+/* ---- 画面切替 ---- */
+function show(p) {
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  $('title').textContent = TITLES[p]; window.scrollTo(0, 0);
+  if (p === 'cal') loadCal();
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.p); });
+
+/* ---- 描画 ---- */
+function render(d) {
+  D = d; const s = d.summary, L = d.lists;
+  $('sheetLink').href = d.sheetUrl;
+  $('hYear').textContent = s.year + '年のまとめ';
+  $('hProfit').textContent = yen(s.bizProfit); $('hProfit').className = 'v ' + (s.bizProfit < 0 ? 'neg' : '');
+  $('hInc').textContent = yen(s.bizInc); $('hExp').textContent = yen(s.bizExp);
+  $('hPay').textContent = yen(s.payTotal); $('hDebt').textContent = yen(s.debtBal);
+  $('hHInc').textContent = yen(s.homeInc); $('hHExp').textContent = yen(s.homeExp);
+  $('hHDiff').textContent = yen(s.homeDiff); $('hHDiff').className = 'v ' + (s.homeDiff < 0 ? 'neg' : 'pos');
+  $('hPend').innerHTML = d.pending.length ? `<span class="badge">${d.pending.length}</span>` : '';
+  $('aiState').textContent = d.ai ? '（読み取り：Gemini）' : '（読み取り：Googleドライブの文字認識）';
+
+  $('bInc').textContent = yen(s.bizInc); $('bExp').textContent = yen(s.bizExp); $('bProfit').textContent = yen(s.bizProfit);
+  $('j1n').textContent = s.job1.name; $('j1').textContent = yen(s.job1.amt);
+  $('j2n').textContent = s.job2.name; $('j2').textContent = yen(s.job2.amt);
+  $('jT').textContent = yen(s.payTotal); $('jW').textContent = yen(s.withheld);
+  $('dBal').textContent = yen(s.debtBal); $('dMon').textContent = yen(s.debtMonthly); $('dYear').textContent = yen(s.repaidYear);
+  $('hhInc').textContent = yen(s.homeInc); $('hhExp').textContent = yen(s.homeExp);
+
+  bizAccOpts(); homeCatOpts(); rCatOpts();
+  opts('bMethod', L.pay, true); opts('hMethod', L.pay, true); opts('rMethod', L.pay, true);
+  opts('pJob', L.jobs, true);
+  opts('rpName', d.debts.map(x => x.name), true);
+
+  // 借入先
+  $('loans').innerHTML = d.debts.length ? d.debts.map(x => `
+    <div class="loan"><div class="n">${esc(x.name)}</div>
+      <div class="b">${yen(x.balance)}</div>
+      <div class="hint">借入 ${yen(x.amount)} ／ 返済済 ${yen(x.paid)} ／ 年利 ${(x.rate * 100).toFixed(1)}%${x.day ? ' ／ 毎月' + esc(x.day) + '日' : ''}${x.monthly ? ' ' + yen(x.monthly) : ''}</div>
+      <div class="bar"><i style="width:${Math.min(100, Math.max(0, x.progress * 100)).toFixed(0)}%"></i></div>
+      <div class="hint">完済まで ${Math.min(100, Math.max(0, x.progress * 100)).toFixed(0)}%${x.monthly > 0 && x.balance > 0 ? ' ・ このペースだとあと約' + Math.ceil(x.balance / x.monthly) + '回' : ''}</div>
+    </div>`).join('') : '<div class="empty">下の「借入先を追加」から登録してください</div>';
+
+  // 家計カテゴリ
+  const cats = Object.entries(d.homeMonth.cats).sort((a, b) => b[1] - a[1]);
+  const max = cats.length ? cats[0][1] : 1;
+  $('hhTitle').textContent = d.homeMonth.ym.replace('-', '年') + '月の家計';
+  $('hhCats').innerHTML = cats.map(([k, v]) => `<div class="cat"><div class="top"><span>${esc(k)}</span><b>${yen(v)}</b></div><div class="bar"><i style="width:${(v / max * 100).toFixed(0)}%"></i></div></div>`).join('');
+
+  // 一覧
+  const R = d.recent;
+  list('lBiz', 'biz', R.biz, c => [`${c[0]}　${c[2]}`, [c[1], c[4], c[5]].filter(Boolean).join(' ・ '), (c[1] === '収入' ? '+' : '') + c[8]]);
+  list('lPay', 'pay', R.pay, c => [`${c[0]}　${c[1]}`, `手取り ${c[7]}　源泉 ${c[4]}`, c[2]]);
+  list('lRepay', 'repay', R.repay, c => [`${c[0]}　${c[1]}`, `うち利息 ${c[3]} ${c[4]}`, c[2]]);
+  list('lHome', 'home', R.home, c => [`${c[0]}　${c[2]}`, [c[4], c[5], c[6]].filter(Boolean).join(' ・ '), (c[1] === '収入' ? '+' : '') + c[3]]);
+
+  drawPlans();
+  const pend = d.pending.map((p, i) => `<div class="it"><div><div class="t">${esc(p.store || '店名不明')}　<b>${p.total ? yen(p.total) : '金額不明'}</b></div><div class="s">${esc(p.date || '日付不明')} ・ 取込 ${esc(p.taken)}</div></div><button class="ghost" data-i="${i}">登録</button></div>`).join('');
+  $('pendList').innerHTML = pend || '<div class="empty">未登録のレシートはありません</div>';
+  $('pendHome').innerHTML = pend || '<div class="empty">すべて登録済みです</div>';
+}
+
+function list(el, kind, rows, fmt) {
+  $(el).innerHTML = rows.length ? rows.map(r => {
+    const [t, s, a] = fmt(r.c);
+    return `<div class="it"><div><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div><div style="text-align:right"><div class="amt">${esc(a)}</div><button class="del" data-k="${kind}" data-id="${esc(r.id)}">削除</button></div></div>`;
+  }).join('') : '<div class="empty">まだ記録がありません</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'もう一度押すと削除'; setTimeout(() => { b.classList.remove('arm'); b.textContent = '削除'; }, 3000); return; }
+  run('deleteEntry', [b.dataset.k, b.dataset.id], '削除中…', '削除しました').then(() => { if ($('p-cal').classList.contains('on')) loadCal(); }).catch(() => {});
+});
+
+function bizAccOpts() { opts('bAcc', segVal('bKind') === '収入' ? D.lists.bizInc : D.lists.bizExp, true); $('bRateBox').classList.toggle('hidden', segVal('bKind') === '収入'); }
+function homeCatOpts() { opts('hCat', segVal('hKind') === '収入' ? D.lists.homeInc : D.lists.homeExp, true); }
+function rCatOpts() {
+  const biz = rDest === 'biz';
+  opts('rCat', biz ? D.lists.bizExp : D.lists.homeExp, true);
+  $('rCatL').textContent = biz ? '勘定科目' : 'カテゴリ';
+  $('rRateBox').classList.toggle('hidden', !biz);
+}
+seg('bKind', bizAccOpts); seg('hKind', homeCatOpts);
+seg('rDest', v => { rDest = v; rCatOpts(); if (cur) { const g = v === 'biz' ? cur.bizAccount : cur.homeCategory; if (g) $('rCat').value = g; } });
+
+function val(id) { return $(id).value.trim(); }
+function clear(ids) { ids.forEach(i => $(i).value = ''); }
+
+/* ---- 事業 ---- */
+$('bSave').onclick = () => {
+  const kind = segVal('bKind');
+  run('saveBiz', [{ date: val('bDate'), kind, account: val('bAcc'), amount: val('bAmt'), partner: val('bPartner'), memo: val('bMemo'), method: val('bMethod'), rate: kind === '経費' ? val('bRate') : '' }], '保存中…', '保存しました')
+    .then(() => { clear(['bAmt', 'bPartner', 'bMemo']); $('bRate').value = 100; }).catch(() => {});
+};
+/* ---- バイト ---- */
+$('pSave').onclick = () => {
+  run('savePay', [{ date: val('pDate'), job: val('pJob'), gross: val('pGross'), commute: val('pCommute'), tax: val('pTax'), social: val('pSocial'), resident: val('pRes'), memo: val('pMemo') }], '保存中…', '保存しました')
+    .then(() => clear(['pGross', 'pCommute', 'pTax', 'pSocial', 'pRes', 'pMemo'])).catch(() => {});
+};
+/* ---- 借金 ---- */
+$('rpSave').onclick = () => {
+  if (!val('rpName')) return toast('先に借入先を追加してください');
+  run('saveRepay', [{ date: val('rpDate'), name: val('rpName'), amount: val('rpAmt'), interest: val('rpInt'), memo: val('rpMemo') }], '保存中…', '返済を記録しました')
+    .then(() => clear(['rpAmt', 'rpInt', 'rpMemo'])).catch(() => {});
+};
+$('dSave').onclick = () => {
+  run('saveDebt', [{ name: val('dName'), date: val('dDate'), amount: val('dAmt'), rate: val('dRate'), day: val('dDay'), monthly: val('dMonthly'), memo: val('dMemo') }], '保存中…', '借入先を追加しました')
+    .then(() => clear(['dName', 'dDate', 'dAmt', 'dRate', 'dDay', 'dMonthly', 'dMemo'])).catch(() => {});
+};
+/* ---- 家計簿 ---- */
+$('hSave').onclick = () => {
+  run('saveHome', [{ date: val('hDate'), kind: segVal('hKind'), cat: val('hCat'), amount: val('hAmt'), store: val('hStore'), memo: val('hMemo'), method: val('hMethod') }], '保存中…', '保存しました')
+    .then(() => clear(['hAmt', 'hStore', 'hMemo'])).catch(() => {});
+};
+
+/* ---- レシート ---- */
+function resize(file) {
+  return new Promise((res, rej) => {
+    const raw = () => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); };
+    if (!file.type.startsWith('image/')) return raw();
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); raw(); };
+    img.src = url;
+  });
+}
+async function handleFiles(files) {
+  files = [...files]; if (!files.length) return;
+  let last = null, lastPrev = null, ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    loading(true, `保存して読み取り中… (${i + 1}/${files.length})`);
+    try {
+      const data = await resize(files[i]);
+      last = await call('uploadReceipt', data, files[i].name); lastPrev = data.startsWith('data:image') ? data : ''; ok++;
+    } catch (e) { toast('エラー: ' + (e.message || e)); }
+  }
+  try { render(await call('getInit')); } catch (e) {}
+  loading(false);
+  if (ok === 1 && last) openForm(last, lastPrev);
+  else if (ok > 1) toast(ok + '枚を保存しました。未登録の一覧から登録してください');
+}
+$('cam').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+$('pick').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+
+function openForm(r, prev) {
+  cur = r; show('shot');
+  $('rPrev').classList.toggle('hidden', !prev); if (prev) $('rPrev').src = prev;
+  $('rLink').innerHTML = `<a href="${esc(r.url)}" target="_blank">保存した画像を開く ↗</a>${r.items ? '　' + esc(r.items) : ''}`;
+  rDest = r.bizAccount && !r.homeCategory ? 'biz' : (r.homeCategory && !r.bizAccount ? 'home' : rDest);
+  setSeg('rDest', rDest); rCatOpts();
+  const g = rDest === 'biz' ? r.bizAccount : r.homeCategory; if (g) $('rCat').value = g;
+  $('rDate').value = r.date || D.today; $('rAmt').value = r.total || ''; $('rStore').value = r.store || '';
+  $('rMemo').value = ''; $('rRate').value = 100;
+  $('rForm').classList.remove('hidden'); $('rPick').classList.add('hidden');
+  if (!r.total || !r.date) toast('読み取れなかった項目を入力してください');
+}
+function closeForm() { cur = null; $('rForm').classList.add('hidden'); $('rPick').classList.remove('hidden'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b || !D) return;
+  openForm(D.pending[+b.dataset.i], '');
+});
+$('rSave').onclick = () => {
+  if (!cur) return;
+  const base = { date: val('rDate'), amount: val('rAmt'), memo: val('rMemo'), method: val('rMethod'), receiptId: cur.fileId, receiptUrl: cur.url };
+  const p = rDest === 'biz'
+    ? run('saveBiz', [Object.assign(base, { kind: '経費', account: val('rCat'), partner: val('rStore'), rate: val('rRate') })], '登録中…', '事業の経費に登録しました')
+    : run('saveHome', [Object.assign(base, { kind: '支出', cat: val('rCat'), store: val('rStore') })], '登録中…', '家計簿に登録しました');
+  p.then(closeForm).catch(() => {});
+};
+$('rLater').onclick = () => { closeForm(); toast('未登録の一覧に残しました'); };
+$('rDiscard').onclick = () => { if (cur) run('discardReceipt', [cur.fileId], '更新中…', '対象外にしました').then(closeForm).catch(() => {}); };
+
+/* ---- カレンダー ---- */
+const CT = { in: { n: '入金', c: '#1f6fd1', s: '+' }, pay: { n: '給料', c: '#1f8a4c', s: '+' }, out: { n: '出金', c: '#d6342c', s: '-' }, repay: { n: '返済', c: '#7a4bd1', s: '-' }, plan: { n: '予定', c: '#e08a00', s: '' } };
+let calYm = null, calData = null, calSel = null, calOn = loadOn(), calItems = [], pbEv = null;
+function loadOn() {
+  try { const v = JSON.parse(localStorage.getItem('calOn') || 'null'); if (v) return v; } catch (e) {}
+  return { in: true, pay: true, out: true, repay: true, plan: true };
+}
+function saveOn() { try { localStorage.setItem('calOn', JSON.stringify(calOn)); } catch (e) {} }
+function ymAdd(ym, n) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+async function loadCal(ym) {
+  calYm = ym || calYm || (D ? D.today.slice(0, 7) : '');
+  loading(true, 'カレンダーを読み込み中…');
+  try { calData = await call('getCalendar', calYm); calYm = calData.ym; loading(false); drawCal(); } catch (e) { fail(e); }
+}
+function drawCal() {
+  const [y, m] = calYm.split('-').map(Number);
+  $('calTitle').textContent = y + '年' + m + '月';
+  $('calChips').innerHTML = Object.entries(CT).map(([k, v]) => `<label class="chip"><input type="checkbox" data-t="${k}"${calOn[k] ? ' checked' : ''}><span class="dot" style="background:${v.c}"></span>${v.n}</label>`).join('');
+  const ev = calData.ev.filter(e => calOn[e.t]);
+  const by = {}; ev.forEach(e => (by[e.d] = by[e.d] || []).push(e));
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  const wcol = i => i === 0 ? '#d6342c' : i === 6 ? '#1f6fd1' : 'inherit';
+  let h = '日月火水木金土'.split('').map((w, i) => `<div class="wd" style="color:${wcol(i)}">${w}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const key = calYm + '-' + String(d).padStart(2, '0');
+    const types = [...new Set((by[key] || []).map(e => e.t))];
+    h += `<button class="cd${key === D.today ? ' today' : ''}${key === calSel ? ' sel' : ''}" data-day="${key}" aria-label="${m}月${d}日 ${types.length}種類"><span style="color:${wcol((first + d - 1) % 7)}">${d}</span><span class="dots">${types.map(t => `<span class="dot" style="background:${CT[t].c}"></span>`).join('')}</span></button>`;
+  }
+  $('calGrid').innerHTML = h;
+  $('calSum').innerHTML = Object.entries(CT).filter(([k]) => calOn[k]).map(([k, v]) => `<div class="stat"><div class="l"><span class="dot" style="background:${v.c}"></span> ${k === 'plan' ? 'まだの予定' : v.n}</div><div class="v">${yen(calData.ev.filter(e => e.t === k && !e.done).reduce((s, e) => s + e.amt, 0))}</div></div>`).join('') || '<div class="empty">表示する項目を選んでください</div>';
+  const sel = calSel && calSel.slice(0, 7) === calYm ? calSel : null;
+  const items = sel ? (by[sel] || []) : ev;
+  $('calDayTitle').textContent = sel ? Number(sel.slice(5, 7)) + '月' + Number(sel.slice(8)) + '日' : 'この月の予定と記録';
+  calItems = items;
+  $('calDay').innerHTML = items.length ? items.map((e, i) => `<div class="it"><div><div class="t"><span class="dot" style="background:${CT[e.t].c}"></span> ${esc(e.label)}</div><div class="s">${Number(e.d.slice(5, 7))}/${Number(e.d.slice(8))} ・ ${CT[e.t].n}</div></div><div style="text-align:right"><div class="amt" style="color:${CT[e.t].c}">${CT[e.t].s}${yen(e.amt)}</div>${e.t === 'plan' ? (e.done ? '<span class="donetag">✓ 記録済み</span>' : `<button class="okbtn" data-plan="${i}">${/_in$/.test(e.kind) ? '入金された' : '支払った'}</button>`) : ''}</div></div>`).join('') : '<div class="empty">' + (sel ? 'この日は何もありません' : 'この月の記録はまだありません') + '</div>';
+}
+$('calChips').addEventListener('change', e => { const t = e.target.dataset.t; if (!t) return; calOn[t] = e.target.checked; saveOn(); drawCal(); });
+$('calGrid').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; calSel = calSel === b.dataset.day ? null : b.dataset.day; drawCal(); });
+$('calPrev').onclick = () => { calSel = null; loadCal(ymAdd(calYm, -1)); };
+$('calNext').onclick = () => { calSel = null; loadCal(ymAdd(calYm, 1)); };
+
+/* ---- 予定の記録 ---- */
+$('calDay').addEventListener('click', e => {
+  const b = e.target.closest('[data-plan]'); if (!b) return;
+  pbEv = calItems[+b.dataset.plan]; if (!pbEv) return;
+  const debt = pbEv.kind === 'repay';
+  $('pbTitle').textContent = pbEv.label;
+  $('pbHint').textContent = debt ? '返済履歴に記録して、借金の残高を減らします。' : (/^biz/.test(pbEv.kind) ? '事業の記録（青色申告の集計）に入ります。' : '家計簿に記録します。') + ' 金額や日付が違うときは直してからOKを押してください。';
+  $('pbDate').value = pbEv.d <= D.today ? pbEv.d : D.today;
+  $('pbAmt').value = pbEv.amt || '';
+  $('pbInt').value = '';
+  $('pbIntBox').classList.toggle('hidden', !debt);
+  $('planBox').classList.remove('hidden');
+  $('planBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('pbCancel').onclick = () => { pbEv = null; $('planBox').classList.add('hidden'); };
+$('pbOk').onclick = async () => {
+  if (!pbEv) return;
+  loading(true, '記録中…');
+  try {
+    const r = await call('confirmPlan', { pid: pbEv.pid, ym: calYm, date: val('pbDate'), amount: val('pbAmt'), interest: val('pbInt') });
+    render(r.init); calData = r.cal; pbEv = null; $('planBox').classList.add('hidden'); drawCal(); loading(false); toast('記録しました');
+  } catch (e) { fail(e); }
+};
+
+/* ---- 固定予定の登録 ---- */
+const PK = { home_out: '家計の支出', home_in: '家計の収入', biz_out: '事業の経費', biz_in: '事業の収入' };
+function fpCatOpts() {
+  const k = $('fpKind').value, L = D.lists;
+  opts('fpCat', { home_out: L.homeExp, home_in: L.homeInc, biz_out: L.bizExp, biz_in: L.bizInc }[k], true);
+  $('fpCatL').textContent = /^biz/.test(k) ? '勘定科目' : 'カテゴリ';
+  $('fpRateBox').classList.toggle('hidden', k !== 'biz_out');
+}
+$('fpKind').onchange = fpCatOpts;
+function drawPlans() {
+  fpCatOpts(); opts('fpMethod', D.lists.pay, true);
+  $('planList').innerHTML = D.plans.length ? D.plans.map(p => `<div class="it"><div><div class="t">${esc(p.name)}</div><div class="s">毎月${p.day}日 ・ ${PK[p.kind] || esc(p.kind)} ・ ${esc(p.cat)}</div></div><div style="text-align:right"><div class="amt">${yen(p.amount)}</div><button class="del" data-k="plan" data-id="${esc(p.id)}">削除</button></div></div>`).join('') : '<div class="empty">まだ登録がありません</div>';
+}
+$('fpSave').onclick = () => {
+  const k = $('fpKind').value;
+  run('savePlan', [{ name: val('fpName'), kind: k, cat: val('fpCat'), amount: val('fpAmt'), day: val('fpDay'), method: val('fpMethod'), rate: k === 'biz_out' ? val('fpRate') : '', memo: val('fpMemo') }], '保存中…', '固定予定を追加しました')
+    .then(() => { clear(['fpName', 'fpAmt', 'fpDay', 'fpMemo']); $('fpRate').value = 100; loadCal(); }).catch(() => {});
+};
+$('toFixed').onclick = () => { show('cal'); setTimeout(() => $('fixedCard').scrollIntoView({ behavior: 'smooth' }), 300); };
+
+/* ---- 起動 ---- */
+call('getInit').then(d => {
+  ['bDate', 'pDate', 'rpDate', 'hDate'].forEach(i => $(i).value = d.today);
+  render(d); loading(false);
+}).catch(fail);
+</script>
+</body>
+</html>
