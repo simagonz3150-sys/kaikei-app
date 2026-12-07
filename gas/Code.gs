@@ -109,11 +109,15 @@ function formatSheets_() {
 }
 
 /* ===================== 共通 ===================== */
-function ss_() { return SpreadsheetApp.openById(SS_ID); }
+// 1回の実行の中では、スプレッドシートとシートを開き直さずに使い回す（速度対策）
+let SS_CACHE = null;
+const SH_CACHE = {};
+function ss_() { return SS_CACHE || (SS_CACHE = SpreadsheetApp.openById(SS_ID)); }
 function sh_(k) {
+  if (SH_CACHE[k]) return SH_CACHE[k];
   const s = ss_().getSheetByName(S[k]);
   if (!s) throw new Error('シートが見つかりません: ' + S[k]);
-  return s;
+  return (SH_CACHE[k] = s);
 }
 function newId_() { return Utilities.getUuid().slice(0, 8); }
 function num_(x) {
@@ -131,7 +135,9 @@ function link_(url) { return url ? '=HYPERLINK("' + url + '","画像")' : ''; }
 function safeText_(s) { s = String(s || ''); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 
 function lastRow_(sh) {
-  const v = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues();
+  const lr = sh.getLastRow();
+  if (lr < 2) return 1;
+  const v = sh.getRange(1, 1, lr, 1).getValues();
   for (let i = v.length - 1; i >= 0; i--) if (v[i][0] !== '') return i + 1;
   return 1;
 }
@@ -315,6 +321,7 @@ function storeAndRead_(blob, existing) {
 function getPendingReceipts() {
   const sh = sh_('rcpt'), last = lastRow_(sh);
   if (last < 2) return [];
+  if (sh.getRange(2, 7, last - 1, 1).getValues().every(r => r[0] !== '未登録')) return [];
   return sh.getRange(2, 1, last - 1, 9).getValues()
     .filter(r => r[6] === '未登録')
     .map(r => {
@@ -546,7 +553,10 @@ function getCalendar(ym) {
 }
 
 /* ===================== 毎月の固定予定 ===================== */
+let PLAN_SHEETS_OK = false;
 function ensurePlanSheets_() {
+  if (PLAN_SHEETS_OK) return;
+  PLAN_SHEETS_OK = true;
   const ss = ss_();
   [[S.plan, ['ID', '名前', '区分', '科目・カテゴリ', '金額', '毎月の日', '支払方法', '事業割合', 'メモ', '有効']],
    [S.plog, ['予定ID', '年月', '登録先', '登録ID', '登録日時']]].forEach(([n, h]) => {
